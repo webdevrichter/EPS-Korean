@@ -152,7 +152,7 @@ img,table{max-width:100%}
 <span><span class="brand-name">EPS Korean <span class="caret" aria-hidden="true">▾</span></span>
 <span class="brand-sub" id="brand-sub">Peakademy EPS-TOPIK Exam Prep</span></span>
 </button>
-<select class="lang-select" id="lang-select" aria-label="Language / Wika"><option value="en">English</option><option value="tl">Tagalog</option></select>
+<select class="lang-select" id="lang-select" aria-label="Language / Wika"><option value="en">English</option><option value="tl">Tagalog</option><option value="tgl">Taglish</option></select>
 
 <nav class="brand-menu" id="brand-menu" aria-label="Course menu" hidden><a class="menu-item" data-route="home" href="#home"><span class="menu-num">⌂</span>Home</a>
 <div class="menu-module">Module 1 — Start Here: What This Exam Really Is</div>
@@ -1532,7 +1532,21 @@ ended:'✓ Tapos na ang playback. Kung wala kang narinig, buksan ang page na ito
 failed:'⚠️ Nabigo ang audio sa browser na ito. Subukang buksan ang page na ito sa Chrome.',
 score:'Iskor', answered:'nasagutan', play:'▶ Play — pakikinig', slow:'▶ Mabagal', script:'Script: ', why:'Bakit: ',
 correct:'✓ Tama. ', notQuite:'✗ Hindi pa tama. Tamang sagot: ', srRight:' (tamang sagot)', srWrong:' (sagot mo, mali)',
-playAria:(n)=>'Patunugin ang aytem sa pakikinig '+n, slowAria:(n)=>'Patunugin nang mabagal ang aytem sa pakikinig '+n, skip:'Laktawan papunta sa nilalaman', brandSub:'Peakademy EPS-TOPIK Exam Prep — Tagalog', menuLabel:'Menu ng kursong EPS Korean'}};
+playAria:(n)=>'Patunugin ang aytem sa pakikinig '+n, slowAria:(n)=>'Patunugin nang mabagal ang aytem sa pakikinig '+n, skip:'Laktawan papunta sa nilalaman', brandSub:'Peakademy EPS-TOPIK Exam Prep — Tagalog', menuLabel:'Menu ng kursong EPS Korean'},
+tgl:{unsupported:'❌ Hindi supported ang speech sa browser na ito, kaya hindi tutunog ang 🔊 at ▶ dito. Buksan ang page na ito sa current na Chrome, Edge o Safari. Gumagana pa rin ang text at scripts ng lesson.',
+noKorean:'⚠️ Walang nakitang Korean voice sa device na ito, kaya hindi tutunog nang tama ang Korean audio dito. Mag-install/mag-enable ng Korean text-to-speech voice (Android: hanapin sa Settings ang Text-to-speech, buksan ang preferred-engine settings, tapos Install voice data → Korean), tapos i-reload. Gumagana pa rin ang text at scripts ng lesson.',
+found:(n,l)=>'✅ May nakitang Korean voice: '+n+' ('+l+'). I-tap ang Test — dapat makarinig ka ng Korean.',
+none:(n)=>'⚠️ Walang nakitang Korean voice — '+n+' voice ang naka-list sa browser na ito, wala ni isa na Korean. Hindi papatunugin ang Korean gamit ang maling-language na voice. Mag-install/mag-enable ng Korean voice, tapos i-reload.',
+unknown:'⏳ Hindi pa naka-list ng browser na ito ang mga voice nito, kaya hindi pa confirmed ang Korean audio. I-tap ang Test — kung wala kang marinig, buksan ang page na ito sa Chrome at i-check kung may Korean voice sa device settings.',
+playing:'🔊 Pinapatugtog ang Korean…', playingFb:'🔊 Pinapatugtog ang Korean… (kung wala kang marinig, tingnan ang help sa baba)',
+finished:'✓ Tapos nang tumunog. Iyon ang Korean voice ng device mo.',
+finishedMaybe:'✓ Tapos nang tumunog. Kung hindi iyon tunog-Korean, buksan ang page na ito sa Chrome at i-check kung may Korean voice sa device settings.',
+stopped:'⏹ Huminto ang playback. I-tap ulit para ulitin.',
+ended:'✓ Tapos na ang playback. Kung wala kang narinig, buksan ang page na ito sa Chrome at i-check ang Korean voice sa device settings.',
+failed:'⚠️ Nag-fail ang audio sa browser na ito. I-try buksan ang page na ito sa Chrome.',
+score:'Score', answered:'nasagutan', play:'▶ Play — listening', slow:'▶ Mabagal', script:'Script: ', why:'Bakit: ',
+correct:'✓ Tama. ', notQuite:'✗ Hindi pa tama. Tamang sagot: ', srRight:' (tamang sagot)', srWrong:' (sagot mo, mali)',
+playAria:(n)=>'Patugtugin ang listening item '+n, slowAria:(n)=>'Patugtugin nang mabagal ang listening item '+n, skip:'I-skip papunta sa content', brandSub:'Peakademy EPS-TOPIK Exam Prep — Taglish', menuLabel:'Menu ng EPS Korean course'}};
 const T = () => I18N[curLang];
 const AUDIO_UNSUPPORTED_MSG = I18N.en.unsupported;
 const AUDIO_NO_KOREAN_MSG = I18N.en.noKorean;
@@ -1620,7 +1634,7 @@ function speakKO(text, rate, btn){
         else settled = true;
         return;
       }
-      done(curLang==='tl' ? '⚠️ Error sa playback (' + err + '). Subukan ang Chrome, tingnan ang volume, at tiyaking may naka-install na Korean voice.' : '⚠️ Playback error (' + err + '). Try Chrome, check volume, and confirm a Korean voice is installed.'); };
+      done((curLang==='tl'||curLang==='tgl') ? '⚠️ Error sa playback (' + err + '). Subukan ang Chrome, tingnan ang volume, at tiyaking may naka-install na Korean voice.' : '⚠️ Playback error (' + err + '). Try Chrome, check volume, and confirm a Korean voice is installed.'); };
     window.speechSynthesis.speak(u);
     // Some browsers never fire onend/onerror; poll until speech actually stops
     // (a long phrase can speak past any fixed deadline) so the UI never sticks.
@@ -1896,9 +1910,9 @@ function applyLangData(d, setsData){
   document.getElementById('brand-sub').textContent = T().brandSub;
   document.getElementById('brand-btn').setAttribute('aria-label', T().menuLabel);
   document.getElementById('skip-link').textContent = T().skip;
-  document.getElementById('brand-menu').setAttribute('aria-label', curLang==='tl' ? 'Menu ng kurso' : 'Course menu');
-  document.getElementById('pill-row').setAttribute('aria-label', curLang==='tl' ? 'Mga seksyon ng kurso' : 'Course sections');
-  document.documentElement.lang = curLang === 'tl' ? 'tl' : 'en';
+  document.getElementById('brand-menu').setAttribute('aria-label', (curLang==='tl'||curLang==='tgl') ? 'Menu ng kurso' : 'Course menu');
+  document.getElementById('pill-row').setAttribute('aria-label', (curLang==='tl'||curLang==='tgl') ? 'Mga seksyon ng course' : 'Course sections');
+  document.documentElement.lang = curLang === 'en' ? 'en' : 'tl';
   renderSets(setsData);
   document.querySelectorAll('.tblwrap').forEach(w => w.addEventListener('scroll', window.__updCues, {passive:true}));
   wrapKorean(document.body);
@@ -1907,13 +1921,14 @@ function applyLangData(d, setsData){
 }
 function setLang(lang){
   const sel = document.getElementById('lang-select');
-  if (lang === 'tl') {
+  if (lang === 'tl' || lang === 'tgl') {
     cacheEnglish();
-    const done = () => { curLang='tl'; if (sel) sel.value='tl';
-      try{localStorage.setItem('eps-lang','tl');}catch(e){}
-      applyLangData(window.EPS_TL, window.EPS_TL.sets); };
-    if (window.EPS_TL) done();
-    else { const sc=document.createElement('script'); sc.src='tl.js';
+    const data = () => lang === 'tgl' ? window.EPS_TGL : window.EPS_TL;
+    const done = () => { curLang=lang; if (sel) sel.value=lang;
+      try{localStorage.setItem('eps-lang',lang);}catch(e){}
+      applyLangData(data(), data().sets); };
+    if (data()) done();
+    else { const sc=document.createElement('script'); sc.src=lang+'.js';
       sc.onload=done; sc.onerror=()=>{ if(sel) sel.value=curLang; };
       document.head.appendChild(sc); }
   } else {
@@ -1926,5 +1941,5 @@ const langSel = document.getElementById('lang-select');
 if (langSel) langSel.addEventListener('change', () => setLang(langSel.value));
 wrapKorean(document.body);
 showRoute(false);
-try { if (localStorage.getItem('eps-lang') === 'tl') setLang('tl'); } catch(e) {}
+try { const _sl = localStorage.getItem('eps-lang'); if (_sl === 'tl' || _sl === 'tgl') setLang(_sl); } catch(e) {}
 </script></body></html>
