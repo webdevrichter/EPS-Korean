@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://eps.peakademy.com/sitemap.xml
